@@ -39,7 +39,11 @@ $usuarios = $consultaUsers->fetchAll(PDO::FETCH_ASSOC);
     <td><?= $usuario['username'] ?></td>
     <td><?= $usuario['nombre'] ?> <?= $usuario['apellido'] ?></td>
     <td><?= $usuario['fecha_nac'] ?></td>
-    <td><?= $usuario['es_admin'] . ' ' ;
+    <td><?php if($usuario['es_admin'] === 0){
+            echo "User ";
+        } else{
+            echo "Admin";
+        }
         // Gestión menor de edad
             $fecha_nac = new DateTime($usuario['fecha_nac']);
             $hoy = new DateTime();
