@@ -1,19 +1,12 @@
 <?php
 
+session_start();
+
 require_once 'conexion.php';
 
 $consultaUsers = $conexion->prepare("SELECT * FROM usuarios");
 $consultaUsers->execute();
 $usuarios = $consultaUsers->fetchAll(PDO::FETCH_ASSOC);
-
-// Gestión de imagen
-if($_SERVER['REQUEST_METHOD'] == 'POST') {
-$img = $_SERVER['imagen']['name'];
-$tmp = $_SERVER['imagen']['tmp_name'];
-$ruta = "./perfil/" . $img . "/";
-move_uploaded_file($tmp,$ruta);
-}
-
 
 ?>
 
@@ -35,21 +28,27 @@ move_uploaded_file($tmp,$ruta);
     <th>Fecha nacimiento</th>
     <th>Condición/rol</th>
 
-    <?php foreach ($usuarios as $usuario) { 
-        // Gestión menor de edad
-$fecha_nac = new DateTime($usuarios[0]['fecha_nac']);
-$hoy = new DateTime();
-$edad = $hoy->diff($fecha_nac)->y;
-echo $edad;
- ?>
+    <?php foreach ($usuarios as $usuario) { ?>
     
     <tr>
-    <td></td>
+    <td> 
+        <!-- Gestión de imagen -->
+            <?= "<img src=" . $img = "./perfil/" . $usuario['id'] . ".png </img>"; ?>
+    </td>
     <td><?= $usuario['id'] ?></td>
     <td><?= $usuario['username'] ?></td>
     <td><?= $usuario['nombre'] ?> <?= $usuario['apellido'] ?></td>
     <td><?= $usuario['fecha_nac'] ?></td>
-    <td><?= $usuario['es_admin'] ?></td>
+    <td><?= $usuario['es_admin'] . ' ' ;
+        // Gestión menor de edad
+            $fecha_nac = new DateTime($usuario['fecha_nac']);
+            $hoy = new DateTime();
+            $edad = $hoy->diff($fecha_nac)->y;
+            if($edad < 18){
+                echo "Menor de edad";
+            }
+
+    ?> </td>
     </tr>
     <?php } ?>
     </table>

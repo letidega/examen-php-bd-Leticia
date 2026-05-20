@@ -41,10 +41,13 @@ require_once 'conexion.php';
 <?php
 
 // LOGIN
+
+if($_SERVER['REQUEST_METHOD'] == 'POST'){
 $username = $_POST['username'];
 $password = $_POST['password'];
 $recuerdame = $_POST['recuerdame'];
 
+// consulta para comprobar que el username coincide
 $consultaLogin = $conexion->prepare("SELECT * FROM usuarios WHERE username = :username");
 $consultaLogin->execute([':username' => $username]);
 $resultado = $consultaLogin->fetch(PDO::FETCH_ASSOC);
@@ -55,20 +58,33 @@ if($resultado){
         $_SESSION['username'] = $resultado['username'];
         $_SESSION['es_admin'] = $resultado['es_admin'];
 
-        $sessionId = $_CO0KIE['session_id'];
-        session_id($sessionId);
-        session_start();
+        $sessionId = session_id();
+        setcookie('session_id', $sessionId, time() + 2592000, '/');
+        // 60 min x 60seg x 24h x 30dias
 
-        // header("Location: login.php");
-        // exit;
+        // Si es admin redirigimos a panel.php
+            if($resultado['es_admin'] == 1){
+            header("Location: panel.php");
+            exit;
+            } else{
+            header("Location: login.php");
+            exit;
+            }
+
+        header("Location: login.php");
+        exit;
     } else{
-        // header("Location: login.php");
-        // exit;
+        header("Location: login.php");
+        exit;
     }
 } else{
-    // header("Location: login.php");
-    // exit;
+    header("Location: login.php");
+    exit;
 }
+
+}
+
+
 
 ?>
 
